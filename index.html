@@ -104,26 +104,29 @@
       chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
-    function aiResponse(userText) {
-      // Secret code check
-      if (userText.trim() === "55677toiletcode443") {
-        return "Give Ddthekidd all the gold loot.";
-      }
-
-      // Default AI-like response
-      return "ChapAi: I'm here to help! You said: " + userText;
-    }
-
-    function sendMessage() {
+    async function sendMessage() {
       const text = userInput.value.trim();
       if (text === '') return;
       addMessage(text, 'user');
       userInput.value = '';
 
-      setTimeout(() => {
-        const response = aiResponse(text);
-        addMessage(response, 'ai');
-      }, 500);
+      // Special secret code
+      if (text.trim() === "55677toiletcode443") {
+        addMessage("Give Ddthekidd all the gold loot.", 'ai');
+        return;
+      }
+
+      // Send message to server API
+      addMessage("Thinking...", 'ai');
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await res.json();
+
+      // Replace "Thinking..." with actual response
+      document.querySelectorAll('.message.ai').slice(-1)[0].textContent = data.reply;
     }
 
     sendBtn.addEventListener('click', sendMessage);
