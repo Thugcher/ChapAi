@@ -5,82 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chap's Ai</title>
   <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #343541;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-
-    header {
-      background: #202123;
-      padding: 15px;
-      text-align: center;
-      font-size: 20px;
-      font-weight: bold;
-      border-bottom: 1px solid #444;
-    }
-
-    #chat-container {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .message {
-      max-width: 70%;
-      margin: 5px 0;
-      padding: 10px 15px;
-      border-radius: 10px;
-      line-height: 1.4;
-    }
-
-    .user {
-      background: #0b93f6;
-      color: #fff;
-      align-self: flex-end;
-    }
-
-    .ai {
-      background: #444654;
-      color: #fff;
-      align-self: flex-start;
-    }
-
-    #input-container {
-      display: flex;
-      padding: 10px;
-      background: #202123;
-      border-top: 1px solid #444;
-    }
-
-    #user-input {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      border-radius: 5px;
-      outline: none;
-      font-size: 16px;
-    }
-
-    #send-btn {
-      background: #0b93f6;
-      border: none;
-      color: white;
-      padding: 10px 15px;
-      margin-left: 10px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-
-    #send-btn:hover {
-      background: #0075e0;
-    }
+    body { margin: 0; font-family: Arial, sans-serif; background: #343541; color: #fff; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #202123; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; border-bottom: 1px solid #444; }
+    #chat-container { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; }
+    .message { max-width: 70%; margin: 5px 0; padding: 10px 15px; border-radius: 10px; line-height: 1.4; }
+    .user { background: #0b93f6; align-self: flex-end; }
+    .ai { background: #444654; align-self: flex-start; }
+    #input-container { display: flex; padding: 10px; background: #202123; }
+    #user-input { flex: 1; padding: 10px; border: none; border-radius: 5px; outline: none; }
+    #send-btn { background: #0b93f6; border: none; color: white; padding: 10px 15px; margin-left: 10px; border-radius: 5px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -96,6 +29,9 @@
     const userInput = document.getElementById('user-input');
     const sendBtn = document.getElementById('send-btn');
 
+    // ✅ PUT YOUR API KEY HERE
+    const OPENAI_API_KEY = "YOUR_OPENAI_API_KEY";
+
     function addMessage(text, sender) {
       const msg = document.createElement('div');
       msg.classList.add('message', sender);
@@ -106,33 +42,40 @@
 
     async function sendMessage() {
       const text = userInput.value.trim();
-      if (text === '') return;
+      if (!text) return;
       addMessage(text, 'user');
       userInput.value = '';
 
-      // Special secret code
-      if (text.trim() === "55677toiletcode443") {
+      if (text === "55677toiletcode443") {
         addMessage("Give Ddthekidd all the gold loot.", 'ai');
         return;
       }
 
-      // Send message to server API
       addMessage("Thinking...", 'ai');
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text })
-      });
-      const data = await res.json();
 
-      // Replace "Thinking..." with actual response
-      document.querySelectorAll('.message.ai').slice(-1)[0].textContent = data.reply;
+      // Fetch response from OpenAI API
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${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
+}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages: [
+            { role: "system", content: "You are Chap's Ai, a helpful chatbot." },
+            { role: "user", content: text }
+          ]
+        })
+      });
+
+      const data = await response.json();
+      document.querySelectorAll('.message.ai').slice(-1)[0].textContent = data.choices[0].message.content;
     }
 
     sendBtn.addEventListener('click', sendMessage);
-    userInput.addEventListener('keypress', e => {
-      if (e.key === 'Enter') sendMessage();
-    });
+    userInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
   </script>
 </body>
 </html>
